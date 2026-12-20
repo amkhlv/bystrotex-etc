@@ -1,5 +1,5 @@
 (module generate-asciidoc racket
-  (require racket/match)
+  (require racket/match (only-in "utils.rkt" parse-comment))
   ;(#:extras [h (-> any/c void?)])
   (provide (contract-out
             [get-title (->*  ((listof any/c)) (#:extras (-> any/c boolean?)) string?)]))
@@ -88,8 +88,11 @@
        (begin (displayln "") (map main1 xs) (displayln ""))]
       [`(itemlist ,@xs)
        (begin (displayln "") (map main1 xs) (displayln ""))]
-      [`(comment ,@xs)
-       (begin (display "\\footnote{") (map main1 xs) (display "}"))]
+      [`(comment ,@_)
+       (define-values (_ contents) (parse-comment xpr))
+       (display "\\footnote{")
+       (for-each main1 contents)
+       (display "}")]
       [`(summary ,@xs) (map main1 xs)]
       [`(larger ,@xs)
        (begin (display "{\\large ") (map main1 xs) (display "}"))]

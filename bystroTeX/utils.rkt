@@ -19,7 +19,20 @@ along with bystroTeX.  If not, see <http://www.gnu.org/licenses/>.
 
 (module utils racket
 
-  (require racket/system (for-syntax racket/syntax))
+  (require racket/system syntax/parse (for-syntax racket/syntax))
+
+  (provide parse-comment)
+  (define (parse-comment form)
+    (define stx (if (syntax? form) form (datum->syntax #f form)))
+    (syntax-parse stx
+      #:datum-literals (quote footnote smallprint)
+      [(_ (~alt (~optional (~seq #:latex (quote (~and mode (~or footnote smallprint)))))
+                (~and content (~not #:latex))) ...)
+       (values (if (attribute mode) (syntax-e #'mode) 'footnote)
+               (if (syntax? form)
+                   (syntax->list #'(content ...))
+                   (syntax->datum #'(content ...))))]
+      [_ (raise-syntax-error 'comment "expected at most one #:latex 'footnote or #:latex 'smallprint" stx)]))
 
   (provide process*)
 

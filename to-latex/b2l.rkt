@@ -49,21 +49,22 @@
     (define title (get-title (read-inside (open-input-file input-file)))) 
     (define abstract (get-abstract (read-inside (open-input-file input-file))))
     (let-values ([(i o) (make-pipe)])
-      (thread (λ ()
-                (let ([header-input (open-input-file header-file)])
-                  (for ([line (port->lines header-input)])
-                    (cond
-                      [(regexp-match? #px"^%TITLE" line) (displayln title o)]
-                      [(regexp-match? #px"^%ABSTRACT" line) (displayln abstract o)]
-                      [else (displayln line o)]))
-                  (close-input-port header-input))
-                (print-latex #:page page #:extras x-rules #:output-to o (read-inside (open-input-file input-file)))
-                (let ([footer-input (open-input-file footer-file)])
-                  (for ([line  (port->lines (open-input-file footer-file))])
-                    (displayln line o))
-                  (close-input-port footer-input))
-                (close-output-port o)
-                ))
+      (define conversion
+        (delay/thread
+          (with-handlers ([(const #t) (λ (failure) (close-output-port o) (raise failure))])
+            (let ([header-input (open-input-file header-file)])
+              (for ([line (port->lines header-input)])
+                (cond
+                  [(regexp-match? #px"^%TITLE" line) (displayln title o)]
+                  [(regexp-match? #px"^%ABSTRACT" line) (displayln abstract o)]
+                  [else (displayln line o)]))
+              (close-input-port header-input))
+            (print-latex #:page page #:extras x-rules #:output-to o (read-inside (open-input-file input-file)))
+            (let ([footer-input (open-input-file footer-file)])
+              (for ([line (port->lines footer-input)])
+                (displayln line o))
+              (close-input-port footer-input))
+            (close-output-port o))))
       (let rec ([line (read-line i)])
         (unless (eof-object? line)
           (unless
@@ -76,6 +77,7 @@
             )
           (rec (read-line i))))
       (close-input-port i)
+      (force conversion)
       )
     )
   )

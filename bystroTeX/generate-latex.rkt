@@ -1,5 +1,5 @@
 (module generate-latex racket
-  (require racket/match)
+  (require racket/match (only-in "utils.rkt" parse-comment))
   ;(#:extras [h (-> any/c void?)])
   (provide (contract-out
             [get-title (->*  ((listof any/c)) (#:extras (-> any/c boolean?)) string?)]))
@@ -92,8 +92,19 @@
        (begin (displn "\n\\begin{enumerate}") (map main0 xs) (displn "\n\\end{enumerate}\n"))]
       [`(itemlist ,@xs)
        (begin (displn "\n\\begin{itemize}") (map main0 xs) (displn "\n\\end{itemize}\n"))]
-      [`(comment ,@xs)
-       (begin (disp "\\footnote{") (map main0 xs) (disp "}"))]
+      [`(comment ,@_)
+       (define-values (style contents) (parse-comment xpr))
+       (when (or (not req-pg) (equal? current-page req-pg))
+         (case style
+           [(footnote)
+            (display "\\footnote{")
+            (for-each main0 contents)
+            (display "}")]
+           [(smallprint)
+            (displayln "\n\\par\\smallskip\\noindent\\vrule width .6pt\\hspace{.75em}%")
+            (displayln "\\begin{minipage}[t]{\\dimexpr\\linewidth-.6pt-.75em\\relax}\\footnotesize")
+            (for-each main0 contents)
+            (displayln "\n\\par\\end{minipage}\\par\\smallskip")]))]
       [`(summary ,@xs) (map main0 xs)]
       [`(larger ,@xs)
        (begin (disp "{\\large ") (map main0 xs) (disp "}"))]

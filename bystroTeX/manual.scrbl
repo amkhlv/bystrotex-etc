@@ -599,6 +599,25 @@ void?
 
   }
 
+@subsection{Comments}
+
+A BystroTeX profile's @tt{defs.rkt} provides @tt|{@comment{...}}|, which
+displays a shaded block in HTML. The optional @racket[#:latex] keyword
+selects the style for LaTeX output.
+
+@racket['footnote] is the default. It adds a footnote to the surrounding text.
+
+@verbatim|--{
+The estimate is uniform.@comment[#:latex 'footnote]{See Appendix A for the proof.}
+}--|
+
+@racket['smallprint] sets the comment in footnote-sized type in the main text,
+with a vertical rule on the left. The block stays together on one page.
+
+@verbatim|--{
+@comment[#:latex 'smallprint]{The same bound applies to every value of the parameter.}
+}--|
+
 @section{Legal}
 
 Copyright 2012-2021 Andrei Mikhailov

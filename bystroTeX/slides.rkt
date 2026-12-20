@@ -29,6 +29,7 @@ along with bystroTeX.  If not, see <http://www.gnu.org/licenses/>.
   (require racket/system racket/file)
 
   (require racket/provide-syntax)
+  (require (for-syntax racket/syntax (only-in "utils.rkt" parse-comment)))
   
   (require (prefix-in xml: xml) (prefix-in xml: xml/path) (prefix-in xml: xml/xexpr))
   (require (prefix-in net: net/http-client))
@@ -105,6 +106,41 @@ along with bystroTeX.  If not, see <http://www.gnu.org/licenses/>.
     (set-bystro-formula-fg-color! configuration (list r g b)))
 
   ;; ---------------- end of compatibility block --------------------------------
+
+  (provide bystro-comment
+           bystro-comment-with-smaller-formulas
+           bystro-comment-with-smaller-formulas/reset-to-white)
+
+  (define-syntax (bystro-comment stx)
+    (define-values (_ contents) (parse-comment stx))
+    (with-syntax ([(content ...) contents])
+      #'(nested #:style (style "comment"
+                               (list (make-attributes
+                                      '((style . "background-color:rgb(240,240,255);")))))
+                content ...)))
+
+  (define-for-syntax (make-comment-with-smaller-formulas reset-to-white?)
+    (lambda (stx)
+      (syntax-case stx ()
+        [(_ content ...)
+         (with-syntax* ([conf (format-id stx "bystro-conf")]
+                        [restored-background
+                         (if reset-to-white?
+                             #'(quote (255 255 255))
+                             #'(bystro-formula-bg-color conf))])
+           #'(let ([background restored-background])
+               (bystro-bg 240 240 255)
+               (set-bystro-formula-size! conf (- (bystro-formula-size conf) 3))
+               (let ([block (bystro-comment content ...)])
+                 (set-bystro-formula-size! conf (+ (bystro-formula-size conf) 3))
+                 (apply bystro-bg background)
+                 block)))])))
+
+  (define-syntax bystro-comment-with-smaller-formulas
+    (make-comment-with-smaller-formulas #f))
+
+  (define-syntax bystro-comment-with-smaller-formulas/reset-to-white
+    (make-comment-with-smaller-formulas #t))
 
   (define bystrotex-socket-dir
     (let ([configured-dir (getenv "BYSTROTEX_SOCKET_DIR")])

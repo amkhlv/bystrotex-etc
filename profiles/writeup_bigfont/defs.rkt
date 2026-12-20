@@ -3,6 +3,7 @@
   (require (for-syntax racket/base bystroTeX/slides_for-syntax racket/syntax))
   (require racket scribble/core scribble/base scribble/html-properties)
   (require bystroTeX/common bystroTeX/slides)
+  (require (only-in truques/truques autolist autolist-svgs))
 
   ;; Here the basic syntax can be adjusted:
   (provide bystro-def-formula)
@@ -66,21 +67,7 @@
     (elemtag label (exercise-next label)))
   (define (defn-ref label)
     (elemref label (list "Exercise "  (exercise-number label))))
-  (provide comment)
-  (define-syntax (comment stx)
-    (syntax-case stx ()
-      [(_ x ...)
-       (with-syntax ([bc (format-id stx "bystro-conf")])
-         #'(let* ([oldbg (bystro-formula-bg-color bc)]
-                  [a (bystro-bg 240 240 255)]
-                  [s1 (set-bystro-formula-size! bc (- (bystro-formula-size bc) 3))]
-                  [b (nested 
-                      #:style (style "comment" 
-                                     (list (make-attributes '((style . "background-color:rgb(240,240,255);")))))
-                      x ...)]
-                  [s2 (set-bystro-formula-size! bc (+ (bystro-formula-size bc) 3))]
-                  [c (apply bystro-bg oldbg)])
-             b))]))
+  (provide (rename-out [bystro-comment-with-smaller-formulas comment]))
   (provide short-intro)
   (define-syntax (short-intro stx)
     (syntax-case stx ()

@@ -69,16 +69,7 @@
   (provide noindent)
   (define noindent "")
 
-  (provide comment)
-  (define-syntax (comment stx)
-    (syntax-case stx ()
-      [(_ x ...)
-       (with-syntax ()
-         #'(let* ([b (nested 
-                      #:style (style "comment" 
-                                     (list (make-attributes '((style . "background-color:rgb(240,240,255);")))))
-                      x ...)])
-             b))]))
+  (provide (rename-out [bystro-comment comment]))
   (provide short-intro)
   (define-syntax (short-intro stx)
     (syntax-case stx ()
