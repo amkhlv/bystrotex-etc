@@ -1,4 +1,4 @@
-#lang scribble/base
+#lang bystroTeX
 @(require racket scribble/core scribble/base scribble/html-properties)
 @(require "defs.rkt" bystroTeX/common bystroTeX/slides (for-syntax bystroTeX/slides_for-syntax))
 @; ---------------------------------------------------------------------------------------------------

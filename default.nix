@@ -22,8 +22,15 @@ stdenvNoCC.mkDerivation {
 
   buildPhase = ''
     runHook preBuild
-    export PLTCOLLECTS="${racketZeromq}:$PWD:"
+    # The zeromq bindings are compiled together with BystroTeX, so they
+    # need a writable copy:
+    cp -R "${racketZeromq}/net" net
+    chmod -R u+w net
+    export PLTCOLLECTS="$PWD:"
     export LD_LIBRARY_PATH="${lib.makeLibraryPath [ zeromq ]}"
+    # Without compiled/*.zo files, every run would expand all the modules
+    # from source, which takes several seconds before any work starts:
+    raco make -v net/zmq.rkt bystroTeX/*.rkt bystroTeX/lang/*.rkt
     raco exe -o bystrotex-bin bystroTeX/bystrotex.rkt
     raco exe -o b2l-bin to-latex/b2l.rkt
     runHook postBuild
@@ -35,7 +42,7 @@ stdenvNoCC.mkDerivation {
     install -m755 bystrotex-bin "$out/bin/.bystrotex-wrapped"
     install -m755 b2l-bin "$out/bin/.b2l-wrapped"
     cp -R bystroTeX "$out/share/bystrotex/collects/bystroTeX"
-    cp -R "${racketZeromq}/net" "$out/share/bystrotex/collects/net"
+    cp -R net "$out/share/bystrotex/collects/net"
 
     makeWrapper "$out/bin/.bystrotex-wrapped" "$out/bin/bystrotex" \
       --prefix PATH : "${lib.makeBinPath [ racket ]}" \
@@ -55,6 +62,10 @@ stdenvNoCC.mkDerivation {
     env PLTCOLLECTS="$out/share/bystrotex/collects:" \
       LD_LIBRARY_PATH="${lib.makeLibraryPath [ zeromq ]}" \
       ${racket}/bin/racket -e '(require net/zmq)'
+    for m in net/compiled/zmq_rkt.zo bystroTeX/compiled/slides_rkt.zo \
+             bystroTeX/compiled/run_rkt.zo bystroTeX/lang/compiled/reader_rkt.zo; do
+      test -f "$out/share/bystrotex/collects/$m"
+    done
     runHook postInstallCheck
   '';
 

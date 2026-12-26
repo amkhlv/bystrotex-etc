@@ -46,6 +46,23 @@ As a general rule, those functions whose name starts with @tt{bystro-}, are eith
 for internal use or for use in the header. They are not meant to be used in slides by themselves,
 or at least not to be used frequently. (But this rule is not very strict.)
 
+@subsection{The document language}
+A BystroTeX document should start with:
+@verbatim|{
+#lang bystroTeX
+}|
+This is the same language as @tt{#lang scribble/base}, and documents written in
+@tt{scribble/base} work unchanged. The difference is speed: the time Scribble takes
+to process a document grows quadratically with the number of @"@"-forms in it
+(every @tt{@"@"f{...}}, @tt{@"@"bold{...}}, @tt{@"@"page[...]} is one), while
+@tt{#lang bystroTeX} processes a document in linear time. For a document of a few hundred
+pages this is the difference between several seconds and more than half a minute.
+
+The @tt{bystrotex} command renders documents with @tt{racket -l- bystroTeX/run}
+rather than the @tt{scribble} command. It accepts the @tt{scribble} options
+relevant for HTML output (@tt{--html}, @tt{--htmls}, @tt{--dest}, @tt{++arg}, @tt{++style} ...),
+and collects link targets faster.
+
 
 
 

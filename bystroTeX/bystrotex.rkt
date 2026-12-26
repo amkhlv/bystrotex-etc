@@ -54,6 +54,10 @@
          #f)
        #t))))
 
+;; The document is rendered by bystroTeX/run, which accepts the same options
+;; as the `scribble` command, but is faster for long documents:
+(define render-command '("racket" "-l-" "bystroTeX/run"))
+
 ;; main:
 
 (unless (file-exists? "bystrotex.xml")
@@ -158,7 +162,7 @@
             (begin
               (printf "Building ~a (multipage)\n" name)
               (run-and-show-results
-               `("scribble"
+               `(,@render-command
                  ,@arglist
                  "++arg" "--bystro-name"
                  "++arg" ,name
@@ -176,7 +180,7 @@
               (if dest
                   (begin
                     (run-and-show-results
-                     `("scribble"
+                     `(,@render-command
                        ;,@(if style `("--style" ,style) '())
                        ,@arglist
                        "++arg" "--bystro-name"
@@ -187,7 +191,7 @@
                        ,name.scrbl))
                     ;(run-and-show-results `("ln" "-s" "-v" ,(path->string (build-path dest name.html)) "./"))
                     )
-                  (run-and-show-results `("scribble" ,@arglist ,name.scrbl))))))
+                  (run-and-show-results `(,@render-command ,@arglist ,name.scrbl))))))
     (when style
       (let-values ([(style-remover out in err)
                     (subprocess #f #f #f (find-executable-path "rm") "-f" (build-path (dest . or . name) "scribble.css"))])

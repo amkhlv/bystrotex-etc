@@ -35,10 +35,10 @@ nix run .#bystrotex -- --help
 nix run .#b2l -- --help
 ```
 
-The flake includes the BystroTeX collection and the Racket `zeromq` package. It
-wraps the programs with the native ZeroMQ library path and also supplies
-Racket's `scribble` executable for generated documents. Linked user packages
-remain available through Racket's normal user collection paths.
+The flake includes the BystroTeX collection and the Racket `zeromq` package,
+both precompiled. It wraps the programs with the native ZeroMQ library path and
+puts the `racket` executable, which renders the documents, on `PATH`. Linked
+user packages remain available through Racket's normal user collection paths.
 
 To build BystroTeX with exactly the same Racket version as a NixOS system,
 call the package expression from that system's package set:
@@ -108,6 +108,13 @@ Then, in a separate terminal:
 
 The output should be in `slides-manual/`. It is a short manual. It is also
 [available online](https://amkhlv.github.io/bystrotex-manual/)
+
+## writing documents
+
+Start a document with `#lang bystroTeX`. It is the same language as
+`#lang scribble/base`, but long documents are processed much faster: Scribble
+needs time quadratic in the number of `@`-forms in a document, `#lang bystroTeX`
+linear. Documents that start with `#lang scribble/base` still work.
 
 ## documentation
 

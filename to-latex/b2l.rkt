@@ -68,7 +68,7 @@
       (let rec ([line (read-line i)])
         (unless (eof-object? line)
           (unless
-              (regexp-match? #px"#lang\\s+scribble/base" line)
+              (regexp-match? #px"#lang\\s+(scribble/base|bystroTeX)" line)
             (displayln
              (hash-string-replace
               line
