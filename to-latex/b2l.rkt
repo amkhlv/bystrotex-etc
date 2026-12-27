@@ -2,7 +2,7 @@
 
 #lang racket
 
-(require scribble/reader bystroTeX/generate-latex racket/cmdline)
+(require (only-in bystroTeX/utils read-scrbl-inside) bystroTeX/generate-latex racket/cmdline)
 
 (define input-file #f)
 (define output-file #f)
@@ -46,8 +46,8 @@
   output-file
   #:exists 'replace
   (λ (out) 
-    (define title (get-title (read-inside (open-input-file input-file)))) 
-    (define abstract (get-abstract (read-inside (open-input-file input-file))))
+    (define title (get-title (read-scrbl-inside input-file))) 
+    (define abstract (get-abstract (read-scrbl-inside input-file)))
     (let-values ([(i o) (make-pipe)])
       (define conversion
         (delay/thread
@@ -59,7 +59,7 @@
                   [(regexp-match? #px"^%ABSTRACT" line) (displayln abstract o)]
                   [else (displayln line o)]))
               (close-input-port header-input))
-            (print-latex #:page page #:extras x-rules #:output-to o (read-inside (open-input-file input-file)))
+            (print-latex #:page page #:extras x-rules #:output-to o (read-scrbl-inside input-file))
             (let ([footer-input (open-input-file footer-file)])
               (for ([line (port->lines footer-input)])
                 (displayln line o))
@@ -67,14 +67,11 @@
             (close-output-port o))))
       (let rec ([line (read-line i)])
         (unless (eof-object? line)
-          (unless
-              (regexp-match? #px"#lang\\s+(scribble/base|bystroTeX)" line)
-            (displayln
-             (hash-string-replace
-              line
-              subs)
-             out)
-            )
+          (displayln
+           (hash-string-replace
+            line
+            subs)
+           out)
           (rec (read-line i))))
       (close-input-port i)
       (force conversion)

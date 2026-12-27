@@ -19,7 +19,16 @@ along with bystroTeX.  If not, see <http://www.gnu.org/licenses/>.
 
 (module utils racket
 
-  (require racket/system syntax/parse (for-syntax racket/syntax))
+  (require racket/system syntax/parse (for-syntax racket/syntax)
+           (only-in scribble/reader read-inside))
+
+  (provide (contract-out
+            ; Read a .scrbl file as @-expressions in text mode (like read-inside),
+            ; without its leading #lang line, whatever the language.
+            [read-scrbl-inside (-> path-string? list?)]))
+  (define (read-scrbl-inside file)
+    (define source (file->string file))
+    (read-inside (open-input-string (regexp-replace #px"^[ \t]*#lang[^\n]*\n?" source ""))))
 
   (provide parse-comment)
   (define (parse-comment form)
